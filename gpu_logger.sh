@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
 OUTFILE="$1"
+PIDFILE="$2"
+
 mkdir -p "$(dirname "$OUTFILE")"
 
-nvidia-smi \
-  --query-gpu=timestamp,power.draw,utilization.gpu \
-  --format=csv \
-  -l 1 > "$OUTFILE"
+sudo powermetrics --samplers gpu_power,cpu_power -i 1000 > "$OUTFILE" &
+PM_PID=$!
+
+echo "$PM_PID" > "$PIDFILE"
+wait "$PM_PID"
